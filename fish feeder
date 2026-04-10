@@ -1,0 +1,127 @@
+#include <Servo.h> 
+
+ 
+
+Servo feeder; 
+
+ 
+
+const int servoPin = 9; 
+
+const int buttonPin = 8; 
+
+const int potPin = A0; 
+
+const int ledPin = 12; 
+
+ 
+
+// servo positions 
+
+const int closedPos = 0; 
+
+ 
+
+// 3 times per day = every 8 hours 
+
+const unsigned long feedInterval = 28800000UL;  // 8 hours in milliseconds 
+
+ 
+
+unsigned long lastFeedTime = 0; 
+
+ 
+
+void setup() { 
+
+  feeder.attach(servoPin); 
+
+ 
+
+  pinMode(buttonPin, INPUT_PULLUP); 
+
+  pinMode(ledPin, OUTPUT); 
+
+ 
+
+  digitalWrite(ledPin, LOW); 
+
+  feeder.write(closedPos); 
+
+ 
+
+  lastFeedTime = millis(); 
+
+} 
+
+ 
+
+void loop() { 
+
+  unsigned long currentTime = millis(); 
+
+ 
+
+  // read feed amount from potentiometer 
+
+  int potValue = analogRead(potPin); 
+
+  int feedAngle = map(potValue, 0, 1023, 30, 120); 
+
+ 
+
+  // automatic feeding every 8 hours 
+
+  if (currentTime - lastFeedTime >= feedInterval) { 
+
+    feedFish(feedAngle); 
+
+    lastFeedTime = currentTime; 
+
+  } 
+
+ 
+
+  // manual force feeding with button 
+
+  if (digitalRead(buttonPin) == LOW) { 
+
+    feedFish(feedAngle); 
+
+    lastFeedTime = currentTime;  // resets timer after manual feeding 
+
+ 
+
+    while (digitalRead(buttonPin) == LOW) { 
+
+      delay(10); 
+
+    } 
+
+  } 
+
+} 
+
+ 
+
+void feedFish(int angle) { 
+
+  digitalWrite(ledPin, HIGH); 
+
+ 
+
+  feeder.write(angle);   // open feeder 
+
+  delay(1000); 
+
+ 
+
+  feeder.write(closedPos);   // close feeder 
+
+  delay(700); 
+
+ 
+
+  digitalWrite(ledPin, LOW); 
+
+} 
